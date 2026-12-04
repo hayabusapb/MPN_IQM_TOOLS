@@ -2,7 +2,10 @@
 # -*- coding: utf-8 -*-
 """
 Created on Thu Sep 24 14:35:42 2026
-
+## Running instructions:
+# Mount remote repository with source MRIQC 
+# Launch script in Python IDE (e.g spyder) with a run configuration file like below, or specify arguments (gdata,sdata and outdir) in bash
+#--gdata "/home/hayabusa/MOUNT_MPN/MPN_QC" --sdata "/home/hayabusa/MOUNT_MPN/MPN_QC/sub-MPN0000176-MRIQC-3464680/sub-MPN0000176/ses-MPN1Scan1/anat/sub-MPN0000176_ses-MPN1Scan1_T1w.json" --output "/home/hayabusa/PROJECT_MPN/MPN_DERIVATIVES/MPN_MRIQC/" 
 @author: hayabusa
 """
 

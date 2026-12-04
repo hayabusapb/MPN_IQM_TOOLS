@@ -131,12 +131,12 @@ def main():
     features['avg_x_rotation_deg'] = np.degrees(features['avg_x_rotation_rad'])
     features['avg_y_rotation_deg'] = np.degrees(features['avg_y_rotation_rad'])
     features['avg_z_rotation_deg'] = np.degrees(features['avg_z_rotation_rad'])
-
+    features.drop(columns=['avg_x_rotation_rad', 'avg_y_rotation_rad','avg_z_rotation_rad'], inplace=True)
     features = features.select_dtypes(include=[np.number]).dropna(axis=1)
     
     variables = features.columns.tolist()
-    # EXPORT
-    features.to_excel('DESIGNER_IQM_RAW_CBRAIN.xlsx', index=True)
+    #### EXPORT
+    #features.to_excel('DESIGNER_IQM_RAW_CBRAIN.xlsx', index=True)
     
     filtered_df = features.transpose()
     filtered_df.index.name = 'IQM'
@@ -317,7 +317,8 @@ def main():
                             new_dictU[f"{key}_{index}"] = item
                         else:
                                 new_dictU[key] = value
-                
+                if isinstance(value, (int, float)):
+                    new_dictU[key] = value 
                 
             
             # Assuming JSON structure: {"variable1": [...], "variable2": [...]}
@@ -325,7 +326,11 @@ def main():
             df_temp['source'] = os.path.basename(file) # Label data source
             data_list.append(df_temp)    
             df_all = pd.concat(data_list, ignore_index=True)
-            
+            df_all.rename(columns={'qc_params_avg_0': 'avg_x_translation', 'qc_params_avg_1': 'avg_y_translation', 'qc_params_avg_2': 'avg_z_translation', 'qc_params_avg_3' : 'avg_x_rotation_rad', 'qc_params_avg_4' : 'avg_y_rotation_rad', 'qc_params_avg_5' : 'avg_z_rotation_rad', 'qc_params_avg_6' : 'std_Dev_EC_x', 'qc_params_avg_7' : 'std_Dev_EC_y', 'qc_params_avg_8' : 'std_Dev_EC_z'}, inplace=True)
+            df_all['avg_x_rotation_deg'] = np.degrees(df_all['avg_x_rotation_rad'])
+            df_all['avg_y_rotation_deg'] = np.degrees(df_all['avg_y_rotation_rad'])
+            df_all['avg_z_rotation_deg'] = np.degrees(df_all['avg_z_rotation_rad'])
+            df_all.drop(columns=['avg_x_rotation_rad', 'avg_y_rotation_rad','avg_z_rotation_rad'], inplace=True)
 ################################            
     df_melted_NONU = df_all.melt(id_vars=['source'], value_vars=variables, var_name='IQM', value_name='Value') 
     df_melted_SINGLE = df_melted_NONU.drop_duplicates(subset=['IQM'])
@@ -353,7 +358,7 @@ def main():
        #subset["ID"] = subset["Bids_name"].str.extract(r'(\d{4})_ses')
        subset.loc[:,["ID"]] = subset.loc[:,["Bids_name"]]
        sns.violinplot(data=subset, x='Value', fill=True, ax=axes[i], color="skyblue")
-       sns.boxplot(data=subset, x='Value', fill=True, linewidth=1.5, linecolor="red", medianprops={"color": "r", "linewidth": 2},boxprops={"facecolor": "pink","linewidth": 1.5}, flierprops={"marker": "x", "markerfacecolor": "r", "linewidth": 2},  ax=axes[i])
+       sns.boxplot(data=subset, x='Value', fill=True, linewidth=1.5, linecolor="red", medianprops={"color": "r", "linewidth": 2},boxprops={"facecolor": "pink","linewidth": 1.5},  ax=axes[i])
        sns.stripplot(data=subset, x='Value', linewidth=1.5, color="red", edgecolor="r",  ax=axes[i])
       
        try:

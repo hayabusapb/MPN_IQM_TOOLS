@@ -332,8 +332,9 @@ def main():
       axes = axes.flatten()
     
       for i, var in enumerate(varj):
-      # POP
-       subset = df_melted[df_melted['IQM'] == var]
+      # POP - check on duplicates
+       subset0 = df_melted[df_melted['IQM'] == var]
+       subset = subset0.drop_duplicates(subset=['Bids_name'])
        subset["ID"] = subset["Bids_name"].str.extract(r'(\d{4})_ses')
        sns.violinplot(data=subset, x='Value', fill=True, ax=axes[i], color="skyblue")
        sns.boxplot(data=subset, x='Value', fill=True, linewidth=1.5, linecolor="red", medianprops={"color": "r", "linewidth": 2},boxprops={"facecolor": "pink","linewidth": 1.5}, flierprops={"marker": "o", "markeredgecolor": "k", "markerfacecolor": "y", "markersize": 8},  ax=axes[i])

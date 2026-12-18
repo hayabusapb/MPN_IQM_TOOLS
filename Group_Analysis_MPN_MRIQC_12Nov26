@@ -133,11 +133,34 @@ def main():
     features = features.select_dtypes(include=[np.number]).dropna(axis=1) ### THIS IS PROBLEM
     
     variables = features.columns.tolist()
+        # OUTLIERS DATAFRAME AND SAVE BIT #
     
+    # Calculate Q1 and Q3 for each quality measure
+    Q1 = features.quantile(0.25)
+    Q3 = features.quantile(0.75)
+
+    # Calculate the interquartile range
+    IQR = Q3 - Q1
+
+    # Identify outliers for each column
+    outliers = (features < (Q1 - 1.5 * IQR)) | (features > (Q3 + 1.5 * IQR))
+
+    # Create dictionary with participants and their outlier values
+    outlier_dict = {col: features.loc[outliers[col], col].to_dict() for col in features.columns}
+    df_outliers = pd.DataFrame([
+    {'Quality_measure': measure,
+     'Participant': participant,
+     'Outlier_value': value}
+    for measure, participants in outlier_dict.items()
+    for participant, value in participants.items()
+])
+    
+    sname = mpop.rpartition("-")[2]
     # EXPORT
     ### MAY NEED pip install openpyxl
-    #features.to_excel('FLAIR_IQMS.xlsx', index=True)
-    sname = mpop.rpartition("-")[2]
+    df_outliers.to_excel('outliers_'+sname+'.xlsx', index=False)
+    features.to_excel('FLAIR_IQMS.xlsx', index=True)
+    
     print(args.output+'/'+sname+'_POP_IQMS.xlsx')
     
     #features.to_excel(rf"{args.output}/{sname}_POP_IQMS.xlsx", index=True)
